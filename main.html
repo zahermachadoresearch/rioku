@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIOKU | Laboratorio de Música Venezolana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+    <!-- APIs Externas -->
+    <script src="https://unpkg.com/vexflow/releases/vexflow-debug.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --neo-pink: #FF2A93;
+            --neo-yellow: #FFC843;
+            --neo-blue: #00E5FF;
+            --neo-green: #00FF94;
+        }
+        body { 
+            font-family: 'Space Grotesk', sans-serif; 
+            background-color: #fff;
+            color: #000;
+        }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        
+        .neo-border { border: 4px solid #000; }
+        .neo-card { 
+            border: 4px solid #000; 
+            box-shadow: 8px 8px 0px 0px #000;
+            transition: all 0.15s ease;
+        }
+        .neo-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 12px 12px 0px 0px #000;
+        }
+        .neo-btn {
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px 0px #000;
+            transition: all 0.1s;
+            cursor: pointer;
+        }
+        .neo-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px 0px #000;
+        }
+        
+        .string-anim { transition: all 0.1s; }
+        .string-anim:active { transform: scaleY(2); background-color: white; }
+
+        .hide { display: none; }
+        
+        .bg-grid {
+            background-image: radial-gradient(#000 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        .label-3d {
+            position: absolute;
+            background: black;
+            color: white;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            pointer-events: none;
+            border: 1px solid white;
+        }
+    </style>
+</head>
+<body class="bg-grid">
+
+    <!-- Header Neobrutalista -->
+    <header class="border-b-4 border-black bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="bg-black text-white p-2 neo-border">
+                    <span class="text-2xl font-black italic tracking-tighter">RK</span>
+                </div>
+                <h1 class="text-3xl font-extrabold uppercase tracking-tighter hidden md:block">RIOKU <span class="text-[var(--neo-pink)]">LABS</span></h1>
+            </div>
+            
+            <nav class="hidden lg:flex gap-8 font-bold uppercase text-sm">
+                <a href="#" onclick="showTab('home')" class="hover:underline decoration-4 underline-offset-4">Explorar</a>
+                <a href="#" onclick="showTab('cuatro')" class="hover:underline decoration-4 underline-offset-4">Cuatro Virtual</a>
+                <a href="#" onclick="showTab('anatomia')" class="hover:underline decoration-4 underline-offset-4 text-[var(--neo-pink)]">Anatomía 3D</a>
+                <a href="#" onclick="showTab('repertorio')" class="hover:underline decoration-4 underline-offset-4">Repertorio</a>
+            </nav>
+
+            <div class="flex gap-4">
+                <a href="https://tucuatro.com/es/" target="_blank" class="hidden sm:flex neo-btn bg-white px-4 py-2 font-bold text-xs items-center gap-2 text-center">
+                    TuCuatro ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 lg:p-10">
+        
+        <!-- SECCIÓN HOME -->
+        <section id="tab-home" class="tab-content animate-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-8 bg-[var(--neo-blue)] neo-card p-10 flex flex-col justify-center">
+                    <h2 class="text-5xl md:text-7xl font-black uppercase leading-none mb-6">
+                        Tradición <br/> Inmersiva <span class="bg-white px-2">3D</span>.
+                    </h2>
+                    <p class="text-xl font-medium max-w-xl border-l-4 border-black pl-4">
+                        Explora el instrumento desde adentro. La tecnología de renderizado se une a la lutería venezolana.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-4 bg-[var(--neo-yellow)] neo-card p-8">
+                    <h3 class="text-2xl font-black uppercase mb-4 italic italic">Interactividad</h3>
+                    <div class="space-y-4 font-bold text-sm uppercase">
+                        <div class="flex justify-between border-b-2 border-black pb-2">
+                            <span>Modelo</span> <span>Cuatro Pro</span>
+                        </div>
+                        <div class="flex justify-between border-b-2 border-black pb-2">
+                            <span>Motor</span> <span>Three.js R128</span>
+                        </div>
+                        <button onclick="showTab('anatomia')" class="w-full neo-btn bg-black text-white py-3 mt-4">Iniciar Visor 3D</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 bg-white neo-card p-6 group cursor-pointer" onclick="showTab('anatomia')">
+                    <div class="w-16 h-16 bg-[var(--neo-pink)] text-white neo-border flex items-center justify-center text-3xl mb-6 group-hover:rotate-12 transition-transform">🧊</div>
+                    <h4 class="text-2xl font-black uppercase mb-2">Anatomía 3D</h4>
+                    <p class="text-gray-600 font-medium italic">Reconoce cada parte del cuatro en un modelo tridimensional interactivo.</p>
+                </div>
+
+                <div class="lg:col-span-4 bg-white neo-card p-6 group cursor-pointer" onclick="showTab('repertorio')">
+                    <div class="w-16 h-16 bg-[var(--neo-green)] neo-border flex items-center justify-center text-3xl mb-6 group-hover:rotate-12 transition-transform">📚</div>
+                    <h4 class="text-2xl font-black uppercase mb-2">Repertorio</h4>
+                    <p class="text-gray-600 font-medium italic">Cancionero con acordes y partituras dinámicas.</p>
+                </div>
+
+                <div class="lg:col-span-4 bg-white neo-card p-6 group cursor-pointer" onclick="showTab('midi')">
+                    <div class="w-16 h-16 bg-black text-white neo-border flex items-center justify-center text-3xl mb-6 group-hover:-rotate-12 transition-transform">🎹</div>
+                    <h4 class="text-2xl font-black uppercase mb-2">Laboratorio MIDI</h4>
+                    <p class="text-gray-600 font-medium italic">Secuenciador visual para experimentos armónicos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN ANATOMÍA 3D -->
+        <section id="tab-anatomia" class="tab-content hide">
+            <div class="bg-white neo-card p-4 mb-8 flex justify-between items-center">
+                <button onclick="showTab('home')" class="text-sm font-black uppercase flex items-center gap-2">← Volver</button>
+                <h2 class="text-2xl font-black uppercase italic">Visor de Anatomía: Cuatro Venezolano</h2>
+                <div class="flex gap-2">
+                    <span class="text-[10px] font-black bg-[var(--neo-green)] px-2 py-1 neo-border">RENDER OK</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Visor 3D -->
+                <div class="lg:col-span-8 bg-[#f0f0f0] neo-card h-[600px] relative overflow-hidden" id="three-container">
+                    <!-- Three.js Canvas will be here -->
+                    <div class="absolute bottom-4 left-4 bg-black text-white px-4 py-2 text-xs font-black uppercase neo-border">
+                        Arrastra para rotar instrumento
+                    </div>
+                </div>
+
+                <!-- Lista de Partes -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white neo-card p-6">
+                        <h4 class="text-xl font-black uppercase border-b-4 border-black pb-2 mb-4 italic">Componentes</h4>
+                        <div class="space-y-2 font-bold text-sm uppercase">
+                            <div class="p-3 bg-gray-50 neo-border hover:bg-[var(--neo-yellow)] cursor-help" onmouseenter="highlightPart('clavijero')">1. Clavijero</div>
+                            <div class="p-3 bg-gray-50 neo-border hover:bg-[var(--neo-yellow)] cursor-help" onmouseenter="highlightPart('mastil')">2. Mástil / Diapasón</div>
+                            <div class="p-3 bg-gray-50 neo-border hover:bg-[var(--neo-yellow)] cursor-help" onmouseenter="highlightPart('caja')">3. Caja de Resonancia</div>
+                            <div class="p-3 bg-gray-50 neo-border hover:bg-[var(--neo-yellow)] cursor-help" onmouseenter="highlightPart('puente')">4. Puente</div>
+                            <div class="p-3 bg-gray-50 neo-border hover:bg-[var(--neo-yellow)] cursor-help" onmouseenter="highlightPart('boca')">5. Boca / Roseta</div>
+                        </div>
+                    </div>
+                    <div class="bg-[var(--neo-blue)] neo-card p-6">
+                        <p class="text-xs font-black uppercase italic italic">Dato Curioso:</p>
+                        <p class="text-sm font-bold mt-2">El cuatro venezolano se diferencia de otros instrumentos de cuerda por su afinación "cambiada" (LA-RE-FA#-SI), donde la última cuerda es más grave que la anterior.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIONES ANTERIORES (Simplificadas para esta vista) -->
+        <section id="tab-repertorio" class="tab-content hide">
+            <div class="bg-white neo-card p-10 text-center">
+                <h2 class="text-4xl font-black uppercase italic mb-4">Repertorio Maestro</h2>
+                <p class="mb-6 font-bold uppercase text-gray-500">Módulo de canciones en construcción</p>
+                <button onclick="showTab('home')" class="neo-btn bg-[var(--neo-yellow)] px-8 py-2 font-black uppercase">Volver</button>
+            </div>
+        </section>
+
+        <section id="tab-cuatro" class="tab-content hide">
+            <div id="cuatro-virtual-placeholder" class="bg-white neo-card p-10 text-center">
+                <h2 class="text-4xl font-black uppercase italic mb-4">Cuatro Virtual</h2>
+                <button onclick="showTab('home')" class="neo-btn bg-[var(--neo-pink)] text-white px-8 py-2 font-black uppercase">Volver</button>
+            </div>
+        </section>
+
+        <section id="tab-midi" class="tab-content hide">
+            <div class="bg-black text-white neo-card p-10 text-center">
+                <h2 class="text-4xl font-black uppercase italic mb-4">MIDI Lab</h2>
+                <button onclick="showTab('home')" class="neo-btn bg-[var(--neo-blue)] text-black px-8 py-2 font-black uppercase">Volver</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t-4 border-black bg-white mt-20 py-12">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-tighter">RIOKU</h1>
+            <div class="flex gap-4">
+                <a href="https://musiclab.chromeexperiments.com/" target="_blank" class="text-[10px] font-black uppercase underline">Google Music Lab</a>
+                <a href="https://tucuatro.com/es/" target="_blank" class="text-[10px] font-black uppercase underline">TuCuatro</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- NAVEGACIÓN ---
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hide'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hide');
+            if(tabId === 'anatomia') initThreeD();
+            window.scrollTo(0, 0);
+        }
+
+        // --- MOTOR 3D (THREE.JS) ---
+        let scene, camera, renderer, instrument;
+        let isThreeInitialized = false;
+
+        function initThreeD() {
+            if (isThreeInitialized) return;
+            isThreeInitialized = true;
+
+            const container = document.getElementById('three-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Escena y Cámara
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0f0f0);
+            
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.z = 10;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            container.appendChild(renderer.domElement);
+
+            // Luces
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7);
+            scene.add(directionalLight);
+
+            // Modelo Geométrico del Cuatro
+            instrument = new THREE.Group();
+
+            // 1. Caja de resonancia (Cuerpo)
+            const bodyGeom = new THREE.CylinderGeometry(1.5, 1.8, 1, 32);
+            const bodyMat = new THREE.MeshPhongMaterial({ color: 0x8b4513 }); // Color madera
+            const body = new THREE.Mesh(bodyGeom, bodyMat);
+            body.rotation.x = Math.PI / 2;
+            instrument.add(body);
+
+            // 2. Mástil
+            const neckGeom = new THREE.BoxGeometry(0.5, 4, 0.3);
+            const neckMat = new THREE.MeshPhongMaterial({ color: 0x5d2e0a });
+            const neck = new THREE.Mesh(neckGeom, neckMat);
+            neck.position.y = 2.5;
+            instrument.add(neck);
+
+            // 3. Clavijero
+            const headGeom = new THREE.BoxGeometry(0.7, 1, 0.3);
+            const head = new THREE.Mesh(headGeom, neckMat);
+            head.position.y = 5;
+            instrument.add(head);
+
+            // 4. Cuerdas (Simuladas)
+            const stringMat = new THREE.MeshBasicMaterial({ color: 0xcccccc });
+            for(let i = -1.5; i <= 1.5; i += 1) {
+                const sGeom = new THREE.CylinderGeometry(0.01, 0.01, 6.5, 8);
+                const s = new THREE.Mesh(sGeom, stringMat);
+                s.position.set(i * 0.1, 2, 0.55);
+                instrument.add(s);
+            }
+
+            scene.add(instrument);
+
+            // Animación / Interacción Mouse
+            let mouseX = 0, mouseY = 0;
+            container.addEventListener('mousemove', (e) => {
+                const rect = container.getBoundingClientRect();
+                mouseX = (e.clientX - rect.left) / width - 0.5;
+                mouseY = (e.clientY - rect.top) / height - 0.5;
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                instrument.rotation.y += (mouseX * 0.5 - instrument.rotation.y) * 0.1;
+                instrument.rotation.x += (mouseY * 0.5 - instrument.rotation.x) * 0.1;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function highlightPart(part) {
+            if (!instrument) return;
+            // Feedback visual simple: rotación o cambio de color
+            switch(part) {
+                case 'clavijero': instrument.rotation.x = -0.5; break;
+                case 'mastil': instrument.rotation.x = 0; break;
+                case 'caja': instrument.rotation.x = 0.5; break;
+            }
+        }
+
+        // Window Resize para el 3D
+        window.addEventListener('resize', () => {
+            if (!isThreeInitialized) return;
+            const container = document.getElementById('three-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+    </script>
+</body>
+</html>
