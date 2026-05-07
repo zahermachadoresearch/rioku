@@ -1,417 +1,370 @@
 <!DOCTYPE html>
+<html lang="es"><!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RIOKU - Plataforma de Estudio</title>
+    <title>RIOKU | Laboratorio de Música Venezolana</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #F9F9F9; }
-        .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .quiz-button-shadow { box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
-        .quiz-button-shadow:active { box-shadow: 0 1px 0 rgba(0,0,0,0.2); transform: translateY(3px); }
+        :root {
+            --neo-pink: #FF2A93;
+            --neo-yellow: #FFC843;
+            --neo-blue: #00E5FF;
+            --neo-green: #00FF94;
+        }
+        body { 
+            font-family: 'Space Grotesk', sans-serif; 
+            background-color: #fff;
+            color: #000;
+        }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        
+        .neo-border { border: 4px solid #000; }
+        .neo-card { 
+            border: 4px solid #000; 
+            box-shadow: 8px 8px 0px 0px #000;
+            transition: all 0.15s ease;
+        }
+        .neo-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 12px 12px 0px 0px #000;
+        }
+        .neo-btn {
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px 0px #000;
+            transition: all 0.1s;
+            cursor: pointer;
+        }
+        .neo-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px 0px #000;
+        }
+        
+        .string-anim { transition: transform 0.1s; }
+        .string-anim:active { transform: scaleY(1.5); background-color: var(--neo-pink); }
+
         .hide { display: none; }
-        .sidebar-transition { transition: transform 0.2s ease-in-out; }
+        
+        .bg-grid {
+            background-image: radial-gradient(#000 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Song list styling */
+        .song-item:hover .song-arrow { transform: translateX(5px); }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden text-gray-900">
+<body class="bg-grid">
 
-    <!-- Mobile Menu Overlay -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/20 z-40 hidden md:hidden"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 sidebar-transition -translate-x-full md:translate-x-0 flex flex-col">
-        <!-- Logo Area -->
-        <div class="p-6 pb-4 flex justify-between items-center">
-            <div class="flex flex-col cursor-pointer" onclick="showTab('home')">
-                <h1 class="text-[28px] font-black tracking-tighter text-[#ff2a93] leading-none">RIOKU</h1>
-                <span class="text-[10px] text-gray-500 font-medium ml-1">v.2.0 StudyApp</span>
-            </div>
-            <button class="md:hidden text-gray-500" onclick="toggleSidebar()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-        </div>
-
-        <!-- Navigation -->
-        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            <button onclick="showTab('home')" class="nav-item active w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-colors font-bold text-[#ff2a93] bg-pink-50" data-id="home">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                <span>Inicio</span>
-            </button>
-            <button onclick="showTab('datos')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-colors font-medium text-gray-600 hover:bg-gray-50" data-id="datos">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M8 7h6"></path><path d="M8 11h8"></path></svg>
-                <span>Librería / Datos</span>
-            </button>
-            <button onclick="showTab('quizzes')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-colors font-medium text-gray-600 hover:bg-gray-50" data-id="quizzes">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><path d="M12 7v5l3 3"></path></svg>
-                <span>Sesiones / Quizzes</span>
-            </button>
-            <button onclick="showTab('guias')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-colors font-medium text-gray-600 hover:bg-gray-50" data-id="guias">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                <span>Guías de Estudio</span>
-            </button>
-        </nav>
-
-        <!-- Bottom User Area -->
-        <div class="p-4 border-t border-gray-100">
-            <div class="mb-4 px-2">
-                <div class="flex justify-between text-xs text-gray-500 mb-2 font-medium">
-                    <span>1 / 20 actividades</span>
-                    <span class="cursor-pointer bg-gray-200 rounded-full w-4 h-4 flex items-center justify-center text-[10px]">i</span>
+    <!-- Header Neobrutalista -->
+    <header class="border-b-4 border-black bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="bg-black text-white p-2 neo-border">
+                    <span class="text-2xl font-black italic tracking-tighter">RK</span>
                 </div>
-                <div class="w-full bg-gray-200 rounded-full h-1.5">
-                    <div class="bg-[#ff2a93] h-1.5 rounded-full w-[5%]"></div>
-                </div>
+                <h1 class="text-3xl font-extrabold uppercase tracking-tighter hidden md:block">RIOKU <span class="text-[var(--neo-pink)]">LABS</span></h1>
             </div>
             
-            <button class="w-full bg-[#FFC843] hover:bg-[#f5bc32] transition-colors text-gray-900 font-bold py-2.5 rounded-xl flex items-center justify-center shadow-sm mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>
-                Upgrade
-            </button>
+            <nav class="hidden lg:flex gap-8 font-bold uppercase text-sm">
+                <a href="#" onclick="showTab('home')" class="hover:underline decoration-4 underline-offset-4">Explorar</a>
+                <a href="#" onclick="showTab('cuatro')" class="hover:underline decoration-4 underline-offset-4">Cuatro Virtual</a>
+                <a href="#" onclick="showTab('repertorio')" class="hover:underline decoration-4 underline-offset-4">Repertorio</a>
+                <a href="#" onclick="showTab('midi')" class="hover:underline decoration-4 underline-offset-4">Secuenciador</a>
+            </nav>
 
-            <div class="flex items-center justify-between hover:bg-gray-50 p-2 rounded-xl cursor-pointer transition-colors">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-[#c2410c] text-white flex items-center justify-center font-bold text-lg">Z</div>
-                    <div class="flex flex-col overflow-hidden">
-                        <span class="text-sm font-bold text-gray-800 truncate w-32">Zaher Daniel Ma...</span>
-                        <span class="text-[10px] font-medium text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded w-max mt-0.5">Basic</span>
-                    </div>
-                </div>
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </div>
+            <button class="neo-btn bg-[var(--neo-yellow)] px-6 py-2 font-black uppercase text-sm">
+                Acceso Estudiante
+            </button>
         </div>
-    </aside>
+    </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 flex flex-col h-full overflow-hidden">
-        <!-- Mobile Header -->
-        <header class="md:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between z-30">
-            <button onclick="toggleSidebar()" class="text-gray-600 p-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-            </button>
-            <h1 class="text-xl font-black text-[#ff2a93] tracking-tighter">RIOKU</h1>
-            <div class="w-8"></div>
-        </header>
-
-        <!-- Scrollable Content -->
-        <div id="content-area" class="flex-1 overflow-y-auto">
-            
-            <!-- HOME TAB -->
-            <section id="tab-home" class="tab-content animate-fade-in w-full max-w-5xl mx-auto pb-12">
-                <div class="bg-gradient-to-b from-pink-100/60 to-transparent pt-12 pb-6 px-4 md:px-8 rounded-b-[3rem] mb-8 flex flex-col items-center text-center">
-                    <h2 class="text-xl md:text-2xl font-medium text-gray-800 mb-8">
-                        Buenas tardes, Estudiante 👋 <span class="font-normal text-gray-600">Empecemos.</span>
+    <main class="max-w-7xl mx-auto p-6 lg:p-10">
+        
+        <!-- SECCIÓN HOME -->
+        <section id="tab-home" class="tab-content animate-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-8 bg-[var(--neo-blue)] neo-card p-10 flex flex-col justify-center">
+                    <h2 class="text-5xl md:text-7xl font-black uppercase leading-none mb-6">
+                        Donde la tradición <br/> encuentra al <span class="bg-white px-2">Código</span>.
                     </h2>
-
-                    <div class="flex flex-wrap justify-center gap-4 md:gap-6 mb-10 z-10 w-full">
-                        <button onclick="showTab('datos')" class="flex flex-col items-center justify-center bg-white rounded-2xl shadow-sm hover:shadow-md transition-all border border-gray-100 py-4 px-6 md:px-10 min-w-[140px] group">
-                            <div class="bg-gray-50 p-3 rounded-full mb-3 group-hover:bg-blue-50 transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-600 group-hover:text-blue-500"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
-                            </div>
-                            <span class="font-bold text-gray-800">Datos</span>
-                            <span class="text-xs text-gray-400 mt-1">algo nuevo</span>
-                        </button>
-
-                        <button onclick="showTab('quizzes')" class="flex flex-col items-center justify-center bg-white rounded-2xl shadow-md hover:shadow-lg transition-all border-t-4 border-t-[#ff2a93] py-4 px-6 md:px-10 min-w-[140px] scale-105 z-10">
-                            <div class="bg-pink-50 p-3 rounded-full mb-3">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#ff2a93]"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            </div>
-                            <span class="font-bold text-[#ff2a93]">Quizzes</span>
-                            <span class="text-xs text-gray-400 mt-1">pon a prueba</span>
-                        </button>
-
-                        <button onclick="showTab('guias')" class="flex flex-col items-center justify-center bg-white rounded-2xl shadow-sm hover:shadow-md transition-all border border-gray-100 py-4 px-6 md:px-10 min-w-[140px] group">
-                            <div class="bg-gray-50 p-3 rounded-full mb-3 group-hover:bg-green-50 transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-600 group-hover:text-green-500"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M8 7h6"></path><path d="M8 11h8"></path></svg>
-                            </div>
-                            <span class="font-bold text-gray-800">Guías</span>
-                            <span class="text-xs text-gray-400 mt-1">material estudio</span>
-                        </button>
-                    </div>
-
-                    <div class="w-full max-w-2xl relative">
-                        <div class="flex items-center bg-white rounded-full shadow-sm border border-gray-200 overflow-hidden pr-1">
-                            <div class="pl-5 pr-3 text-gray-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            </div>
-                            <input type="text" placeholder="Busca cualquier tema para estudiar" class="w-full py-4 outline-none text-gray-700 bg-transparent placeholder-gray-400" />
-                            <button class="bg-[#ff2a93] hover:bg-pink-700 transition-colors p-3 rounded-full text-white m-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="px-4 md:px-8 mt-12">
-                    <div class="flex items-center justify-center mb-8">
-                        <div class="h-px bg-gray-200 flex-1 max-w-[100px]"></div>
-                        <h3 class="mx-4 text-xl font-medium text-gray-700 text-center leading-relaxed">
-                            Explora recursos por <span class="font-bold text-gray-900 border-b-2 border-[#ff2a93] pb-1">Temas</span>
-                        </h3>
-                        <div class="h-px bg-gray-200 flex-1 max-w-[100px]"></div>
-                    </div>
-
-                    <div class="bg-white rounded-xl border border-gray-200 p-6 flex shadow-sm hover:shadow-md transition-shadow cursor-pointer relative overflow-hidden">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-bl-[100px] -z-0 opacity-50"></div>
-                        <div class="flex flex-col md:flex-row gap-8 w-full z-10 relative">
-                            <div class="md:w-1/3">
-                                <div class="text-gray-400 mb-2 font-bold text-lg">📘</div>
-                                <h4 class="text-2xl font-bold text-gray-900 leading-tight mb-2">Ciencias y<br/>Biología</h4>
-                                <span class="text-sm text-gray-500">3 unidades activas</span>
-                            </div>
-                            <div class="md:w-2/3 flex flex-col justify-center space-y-4">
-                                <div class="flex items-center text-sm"><span class="w-16 text-gray-500 italic">Tema 1</span><span class="font-medium text-gray-800 underline decoration-pink-200">La Célula y sus partes</span></div>
-                                <div class="flex items-center text-sm"><span class="w-16 text-gray-500 italic">Tema 2</span><span class="font-medium text-gray-800">Leyes de Newton</span></div>
-                                <div class="flex items-center text-sm"><span class="w-16 text-gray-500 italic">Tema 3</span><span class="font-medium text-gray-800">La Revolución Francesa</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- DATOS TAB -->
-            <section id="tab-datos" class="tab-content animate-fade-in hide max-w-3xl mx-auto py-12 px-4">
-                <div class="mb-8">
-                    <h2 class="text-3xl font-bold text-gray-900">Datos Curiosos</h2>
-                    <p class="text-gray-500 mt-2">Pequeñas dosis de conocimiento para aprender algo nuevo hoy.</p>
-                </div>
-                <div class="bg-white p-12 rounded-3xl shadow-sm border border-gray-200 relative overflow-hidden min-h-[300px] flex flex-col justify-center items-center text-center group">
-                    <div class="absolute -top-10 -right-10 bg-yellow-50 w-40 h-40 rounded-full opacity-50"></div>
-                    <p id="fact-text" class="text-2xl md:text-3xl text-gray-800 font-medium z-10 leading-relaxed italic">
-                        "Cargando conocimiento..."
+                    <p class="text-xl font-medium max-w-xl border-l-4 border-black pl-4">
+                        La disciplina del Sistema Nacional de Orquestas de Venezuela evolucionada para la era digital. 
                     </p>
                 </div>
-                <div class="flex flex-col sm:flex-row justify-center mt-8 gap-4">
-                    <button onclick="randomFact()" class="px-6 py-3 bg-white border border-gray-200 text-gray-700 font-medium rounded-full hover:bg-gray-50 transition-colors flex items-center justify-center shadow-sm">
-                        🔄 Aleatorio
-                    </button>
-                    <button onclick="nextFact()" class="px-6 py-3 bg-gray-900 text-white font-medium rounded-full hover:bg-black transition-colors flex items-center justify-center shadow-sm">
-                        Siguiente &rarr;
-                    </button>
-                </div>
-            </section>
 
-            <!-- QUIZZES TAB -->
-            <section id="tab-quizzes" class="tab-content animate-fade-in hide max-w-4xl mx-auto py-12 px-4">
-                <div id="quiz-intro" class="mb-8 text-center">
-                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Entrenamiento Rápido</h2>
-                    <p class="text-gray-600 mb-8">Ponte a prueba con este set de preguntas rápidas.</p>
-                    <button onclick="startQuiz()" class="bg-[#ff2a93] text-white px-10 py-4 rounded-2xl font-bold text-xl hover:bg-pink-700 shadow-lg shadow-pink-100 transition-all">Empezar Quiz Ahora</button>
-                </div>
-
-                <div id="quiz-container" class="hide bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-                    <div class="bg-gray-900 text-white p-6 flex justify-between items-center">
-                        <div id="quiz-progress" class="text-sm font-semibold bg-gray-800 px-4 py-1.5 rounded-full">Pregunta 1 de 5</div>
-                        <div id="quiz-score" class="font-bold bg-[#ff2a93] px-4 py-1.5 rounded-full text-sm">Puntos: 0</div>
-                    </div>
-                    <div class="p-8 md:p-12">
-                        <h3 id="question-text" class="text-2xl md:text-3xl font-bold text-gray-900 text-center mb-10 leading-snug">¿Pregunta?</h3>
-                        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Options injected by JS -->
+                <div class="lg:col-span-4 bg-[var(--neo-pink)] neo-card p-8 text-white">
+                    <h3 class="text-2xl font-black uppercase mb-4 italic">Estado del Sistema</h3>
+                    <div class="space-y-4">
+                        <div class="bg-black/20 p-4 neo-border flex justify-between items-center">
+                            <span>Latencia MIDI</span>
+                            <span class="font-bold">2.4ms</span>
+                        </div>
+                        <div class="bg-white text-black p-4 neo-border">
+                            <p class="text-xs font-bold uppercase mb-1">Próxima Clase:</p>
+                            <p class="text-lg font-black italic">Fuga y Seis por Derecho</p>
                         </div>
                     </div>
                 </div>
 
-                <div id="quiz-result" class="hide bg-white rounded-3xl shadow-sm border border-gray-200 p-12 text-center">
-                    <div class="inline-flex items-center justify-center w-24 h-24 bg-pink-50 rounded-full mb-6 text-4xl">👑</div>
-                    <h3 class="text-3xl font-bold text-gray-900 mb-2">¡Práctica Completada!</h3>
-                    <p id="final-score-text" class="text-lg text-gray-600 mb-8">Has obtenido 0 de 5 puntos.</p>
-                    <button onclick="startQuiz()" class="px-8 py-4 bg-[#ff2a93] text-white font-bold rounded-xl hover:bg-pink-700 shadow-sm transition-all">Jugar de nuevo</button>
+                <!-- Feature Cards -->
+                <div class="lg:col-span-4 bg-white neo-card p-6 group cursor-pointer" onclick="showTab('repertorio')">
+                    <div class="w-16 h-16 bg-[var(--neo-yellow)] neo-border flex items-center justify-center text-3xl mb-6 group-hover:rotate-12 transition-transform">📚</div>
+                    <h4 class="text-2xl font-black uppercase mb-2">Repertorio</h4>
+                    <p class="text-gray-600 font-medium italic">Cancionero interactivo con acordes y partituras dinámicas.</p>
                 </div>
-            </section>
 
-            <!-- GUIAS TAB -->
-            <section id="tab-guias" class="tab-content animate-fade-in hide max-w-5xl mx-auto py-12 px-4">
-                <div class="mb-10">
-                    <h2 class="text-3xl font-bold text-gray-900">Guías de Estudio</h2>
-                    <p class="text-gray-500 mt-2">Contenido estructurado para preparar tus exámenes.</p>
+                <div class="lg:col-span-4 bg-white neo-card p-6 group cursor-pointer" onclick="showTab('cuatro')">
+                    <div class="w-16 h-16 bg-[var(--neo-green)] neo-border flex items-center justify-center text-3xl mb-6 group-hover:rotate-12 transition-transform">🎸</div>
+                    <h4 class="text-2xl font-black uppercase mb-2">Cuatro Digital</h4>
+                    <p class="text-gray-600 font-medium italic">Simulador de digitación y rítmica llanera.</p>
                 </div>
-                <div id="guias-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Guias injected by JS -->
-                </div>
-            </section>
 
-        </div>
+                <div class="lg:col-span-4 bg-white neo-card p-6 group cursor-pointer" onclick="showTab('midi')">
+                    <div class="w-16 h-16 bg-black text-white neo-border flex items-center justify-center text-3xl mb-6 group-hover:-rotate-12 transition-transform">🎹</div>
+                    <h4 class="text-2xl font-black uppercase mb-2">Laboratorio MIDI</h4>
+                    <p class="text-gray-600 font-medium italic">Secuenciador visual inspirado en Google Music Lab.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN REPERTORIO -->
+        <section id="tab-repertorio" class="tab-content hide">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Lista de Canciones -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white neo-card p-6">
+                        <h3 class="text-2xl font-black uppercase mb-6 italic border-b-4 border-black pb-2">Cancionero</h3>
+                        <div class="space-y-3" id="song-list">
+                            <!-- Songs added by JS -->
+                        </div>
+                    </div>
+                    
+                    <div class="bg-[var(--neo-pink)] neo-card p-6 text-white">
+                        <p class="text-xs font-black uppercase mb-2">Instrumento Activo</p>
+                        <div class="flex gap-2">
+                            <button onclick="setInstrument('cuatro')" id="btn-inst-cuatro" class="flex-1 neo-btn bg-white text-black py-2 text-xs font-black uppercase">Cuatro</button>
+                            <button onclick="setInstrument('violin')" id="btn-inst-violin" class="flex-1 neo-btn bg-black text-white py-2 text-xs font-black uppercase">Violín</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visor de Acordes / Partitura -->
+                <div class="lg:col-span-8">
+                    <div id="viewer-container" class="bg-white neo-card p-8 min-h-[600px] flex flex-col">
+                        <div id="viewer-header" class="mb-8">
+                            <h2 id="view-title" class="text-4xl font-black uppercase italic">Selecciona una obra</h2>
+                            <p id="view-subtitle" class="text-gray-500 font-bold uppercase text-sm">Laboratorio de ejecución técnica</p>
+                        </div>
+
+                        <!-- Area Cuatro: Acordes -->
+                        <div id="area-cuatro" class="hide flex-1">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10" id="chord-display">
+                                <!-- Chords here -->
+                            </div>
+                            <div class="bg-gray-50 neo-border p-6 font-mono text-lg whitespace-pre-wrap leading-relaxed" id="lyrics-display">
+                                <!-- Lyrics here -->
+                            </div>
+                        </div>
+
+                        <!-- Area Violin: Partitura -->
+                        <div id="area-violin" class="hide flex-1 flex flex-col items-center justify-center border-4 border-dashed border-black/10 rounded-xl">
+                            <div class="w-full max-w-2xl bg-white p-4 neo-border shadow-sm mb-6 overflow-x-auto" id="sheet-music">
+                                <!-- SVG Sheet music simulated -->
+                                <svg viewBox="0 0 800 200" class="w-full">
+                                    <line x1="50" y1="50" x2="750" y2="50" stroke="black" stroke-width="2"/>
+                                    <line x1="50" y1="70" x2="750" y2="70" stroke="black" stroke-width="2"/>
+                                    <line x1="50" y1="90" x2="750" y2="90" stroke="black" stroke-width="2"/>
+                                    <line x1="50" y1="110" x2="750" y2="110" stroke="black" stroke-width="2"/>
+                                    <line x1="50" y1="130" x2="750" y2="130" stroke="black" stroke-width="2"/>
+                                    <!-- Clef placeholder -->
+                                    <text x="60" y="115" font-size="60" font-family="serif">𝄞</text>
+                                    <!-- Notes placeholder -->
+                                    <circle cx="200" cy="110" r="8" fill="black"/>
+                                    <line x1="208" y1="110" x2="208" y2="60" stroke="black" stroke-width="2"/>
+                                    
+                                    <circle cx="300" cy="90" r="8" fill="black"/>
+                                    <line x1="308" y1="90" x2="308" y2="40" stroke="black" stroke-width="2"/>
+                                </svg>
+                            </div>
+                            <p class="font-black uppercase text-sm bg-[var(--neo-yellow)] px-4 py-2 neo-border">Control de Arco: II Posición Sugerida</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN CUATRO VIRTUAL (De la versión anterior) -->
+        <section id="tab-cuatro" class="tab-content hide">
+             <div class="bg-white neo-card p-4 mb-8 flex justify-between items-center">
+                <button onclick="showTab('home')" class="text-sm font-black uppercase flex items-center gap-2">← Volver</button>
+                <h2 class="text-2xl font-black uppercase italic">Simulador: Cuatro Venezolano</h2>
+                <div class="flex gap-2 items-center">
+                    <div class="w-4 h-4 rounded-full bg-red-500 neo-border animate-pulse"></div>
+                    <span class="text-xs font-bold uppercase">Live Synth</span>
+                </div>
+            </div>
+            <div class="lg:col-span-8 bg-[#222] neo-card h-[400px] relative overflow-hidden flex flex-col justify-around py-12 px-20">
+                <div class="h-2 bg-yellow-400 w-full neo-shadow string-anim cursor-pointer" onclick="playString('LA')"></div>
+                <div class="h-2 bg-gray-300 w-full neo-shadow string-anim cursor-pointer" onclick="playString('RE')"></div>
+                <div class="h-2 bg-gray-300 w-full neo-shadow string-anim cursor-pointer" onclick="playString('FA#')"></div>
+                <div class="h-2 bg-yellow-400 w-full neo-shadow string-anim cursor-pointer" onclick="playString('SI')"></div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN MIDI (De la versión anterior) -->
+        <section id="tab-midi" class="tab-content hide">
+            <div class="bg-black text-white neo-card p-10 mb-8">
+                <h2 class="text-4xl font-black uppercase mb-8 italic">Secuenciador Espectral</h2>
+                <div class="w-full h-64 bg-gray-900 neo-border flex items-end gap-1 px-4 pb-4" id="visualizer"></div>
+                <div class="mt-8 flex gap-4">
+                    <button class="neo-btn bg-[var(--neo-pink)] text-white px-8 py-3 font-black uppercase" onclick="togglePlayback()">Play / Pause</button>
+                </div>
+            </div>
+        </section>
+
     </main>
 
+    <footer class="border-t-4 border-black bg-white mt-20 py-12">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-tighter">RIOKU</h1>
+            <p class="font-bold text-gray-500 uppercase text-[10px]">Culturizando el Código | 2026</p>
+        </div>
+    </footer>
+
     <script>
-        // --- DATA ---
-        const DATOS_CURIOSOS = [
-            "El cerebro humano genera unos 20 vatios de electricidad, suficiente para encender un bombillo pequeño.",
-            "El agua caliente se congela más rápido que el agua fría. A esto se le conoce como el efecto Mpemba.",
-            "Las abejas pueden reconocer rostros humanos.",
-            "Un día en Venus dura más que un año en Venus.",
-            "Los pulpos tienen tres corazones y su sangre es de color azul.",
-            "El ADN humano es en un 50% idéntico al de un plátano.",
-            "Hay más estrellas en el universo que granos de arena en la Tierra."
+        const SONGS = [
+            { 
+                id: 1, 
+                title: "Moliendo Café", 
+                artist: "Hugo Blanco",
+                instrument: "cuatro",
+                chords: ["Am", "Dm", "E7", "Am"],
+                lyrics: "Am\nCuando la tarde languidece renace la sombra\nDm\ny en su quietud los cafetales vuelven a sentir\nE7                                      Am\nesa triste canción de amor de la vieja molienda..."
+            },
+            { 
+                id: 2, 
+                title: "Venezuela", 
+                artist: "Herrero y Armenteros",
+                instrument: "cuatro",
+                chords: ["G", "D7", "C", "G"],
+                lyrics: "G                   D7\nLlevo tu luz y tu aroma en mi piel\nC                         G\ny el cuatro en mi corazón..."
+            },
+            { 
+                id: 3, 
+                title: "Alma Llanera", 
+                artist: "Pedro Elías Gutiérrez",
+                instrument: "violin",
+                sheetId: "alma_llanera_vln"
+            },
+            { 
+                id: 4, 
+                title: "Caballo Viejo", 
+                artist: "Simón Díaz",
+                instrument: "violin",
+                sheetId: "caballo_viejo_vln"
+            }
         ];
 
-        const QUIZZES = [
-            { q: "¿Cuál es el planeta más grande de nuestro Sistema Solar?", a: ["Marte", "Júpiter", "Saturno", "Venus"], c: 1 },
-            { q: "¿En qué año llegó el hombre a la Luna?", a: ["1965", "1969", "1971", "1959"], c: 1 },
-            { q: "¿Cuál es el elemento químico más abundante?", a: ["Oxígeno", "Carbono", "Hidrógeno", "Helio"], c: 2 },
-            { q: "¿Quién pintó la Mona Lisa?", a: ["Van Gogh", "Picasso", "Da Vinci", "Miguel Ángel"], c: 2 },
-            { q: "¿Cuál es el océano más grande del mundo?", a: ["Atlántico", "Índico", "Ártico", "Pacífico"], c: 3 }
-        ];
+        let currentInstrument = 'cuatro';
 
-        const GUIAS = [
-            { id: 1, s: "Biología", t: "La Célula y sus partes", c: "La célula es la unidad básica de la vida. Se divide principalmente en dos tipos: procariotas y eucariotas. Las partes principales de una célula animal incluyen la membrana plasmática, el citoplasma, las mitocondrias y el núcleo." },
-            { id: 2, s: "Física", t: "Leyes de Newton", c: "1. Ley de Inercia: Reposo o MRU a menos que actúe una fuerza.\n2. Dinámica: F = m * a.\n3. Acción-Reacción: Siempre ocurre una reacción igual y contraria." },
-            { id: 3, s: "Historia", t: "La Revolución Francesa", c: "Inició en 1789. Fue un conflicto social y político que convulsionó Francia y Europa, terminando con el ascenso de Napoleón." }
-        ];
-
-        // --- NAVIGATION LOGIC ---
         function showTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hide'));
             document.getElementById(`tab-${tabId}`).classList.remove('hide');
-            
-            // Update Sidebar UI
-            document.querySelectorAll('.nav-item').forEach(btn => {
-                btn.classList.remove('active', 'bg-pink-50', 'text-[#ff2a93]', 'font-bold');
-                btn.classList.add('text-gray-600', 'font-medium');
-                if(btn.dataset.id === tabId) {
-                    btn.classList.add('active', 'bg-pink-50', 'text-[#ff2a93]', 'font-bold');
-                    btn.classList.remove('text-gray-600', 'font-medium');
-                }
-            });
-
-            if(tabId === 'datos') randomFact();
-            if(tabId === 'guias') renderGuias();
-            
-            // Auto close sidebar on mobile
-            if(window.innerWidth < 768) toggleSidebar(false);
+            if(tabId === 'repertorio') renderSongList();
+            window.scrollTo(0, 0);
         }
 
-        function toggleSidebar(force) {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            const isOpen = sidebar.classList.contains('translate-x-0');
-            const targetState = force !== undefined ? force : !isOpen;
-
-            if (targetState) {
-                sidebar.classList.remove('-translate-x-full');
-                sidebar.classList.add('translate-x-0');
-                overlay.classList.remove('hidden');
-            } else {
-                sidebar.classList.add('-translate-x-full');
-                sidebar.classList.remove('translate-x-0');
-                overlay.classList.add('hidden');
-            }
+        function setInstrument(inst) {
+            currentInstrument = inst;
+            document.getElementById('btn-inst-cuatro').className = inst === 'cuatro' ? 'flex-1 neo-btn bg-black text-white py-2 text-xs font-black uppercase' : 'flex-1 neo-btn bg-white text-black py-2 text-xs font-black uppercase';
+            document.getElementById('btn-inst-violin').className = inst === 'violin' ? 'flex-1 neo-btn bg-black text-white py-2 text-xs font-black uppercase' : 'flex-1 neo-btn bg-white text-black py-2 text-xs font-black uppercase';
+            renderSongList();
         }
 
-        document.getElementById('sidebar-overlay').onclick = () => toggleSidebar(false);
-
-        // --- DATOS LOGIC ---
-        let factIdx = 0;
-        function randomFact() {
-            factIdx = Math.floor(Math.random() * DATOS_CURIOSOS.length);
-            document.getElementById('fact-text').innerText = `"${DATOS_CURIOSOS[factIdx]}"`;
-        }
-        function nextFact() {
-            factIdx = (factIdx + 1) % DATOS_CURIOSOS.length;
-            document.getElementById('fact-text').innerText = `"${DATOS_CURIOSOS[factIdx]}"`;
-        }
-
-        // --- QUIZ LOGIC ---
-        let currentQ = 0;
-        let score = 0;
-        let answered = false;
-
-        function startQuiz() {
-            currentQ = 0;
-            score = 0;
-            answered = false;
-            document.getElementById('quiz-intro').classList.add('hide');
-            document.getElementById('quiz-result').classList.add('hide');
-            document.getElementById('quiz-container').classList.remove('hide');
-            renderQuestion();
-        }
-
-        function renderQuestion() {
-            answered = false;
-            const qData = QUIZZES[currentQ];
-            document.getElementById('question-text').innerText = qData.q;
-            document.getElementById('quiz-progress').innerText = `Pregunta ${currentQ + 1} de ${QUIZZES.length}`;
-            document.getElementById('quiz-score').innerText = `Puntos: ${score}`;
-            
-            const grid = document.getElementById('options-grid');
-            grid.innerHTML = '';
-            
-            const colors = ['bg-[#E21B3C]', 'bg-[#1368CE]', 'bg-[#D89E00]', 'bg-[#26890C]'];
-            
-            qData.a.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.className = `${colors[idx]} quiz-button-shadow min-h-[100px] p-6 rounded-2xl text-white font-bold text-lg md:text-xl transition-all relative overflow-hidden group`;
-                btn.innerHTML = `<span class="relative z-10">${opt}</span><div class="absolute top-0 left-0 w-full h-1/2 bg-white opacity-10 rounded-t-xl"></div>`;
-                btn.onclick = () => handleAnswer(idx, btn);
-                grid.appendChild(btn);
-            });
-        }
-
-        function handleAnswer(idx, btn) {
-            if(answered) return;
-            answered = true;
-            
-            const correct = QUIZZES[currentQ].c;
-            const allBtns = document.getElementById('options-grid').children;
-
-            if(idx === correct) {
-                score++;
-                btn.classList.add('ring-4', 'ring-green-300', 'scale-[1.02]');
-                btn.classList.remove('bg-[#E21B3C]', 'bg-[#1368CE]', 'bg-[#D89E00]', 'bg-[#26890C]');
-                btn.classList.add('bg-green-500');
-            } else {
-                btn.classList.add('bg-red-500', 'scale-[0.98]');
-                // Show correct one
-                allBtns[correct].classList.add('bg-green-500', 'ring-4', 'ring-green-300');
-            }
-
-            // Disable all
-            for(let b of allBtns) b.disabled = true;
-
-            setTimeout(() => {
-                currentQ++;
-                if(currentQ < QUIZZES.length) {
-                    renderQuestion();
-                } else {
-                    showResults();
-                }
-            }, 1500);
-        }
-
-        function showResults() {
-            document.getElementById('quiz-container').classList.add('hide');
-            document.getElementById('quiz-result').classList.remove('hide');
-            document.getElementById('final-score-text').innerText = `Has obtenido ${score} de ${QUIZZES.length} puntos. ¡Buen trabajo!`;
-        }
-
-        // --- GUIAS LOGIC ---
-        function renderGuias() {
-            const list = document.getElementById('guias-list');
+        function renderSongList() {
+            const list = document.getElementById('song-list');
             list.innerHTML = '';
-            GUIAS.forEach(g => {
-                const card = document.createElement('div');
-                card.className = "bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-all group flex flex-col h-full";
-                card.innerHTML = `
-                    <div class="mb-4">
-                        <span class="text-[10px] font-bold bg-gray-100 text-gray-600 px-3 py-1 rounded-full uppercase tracking-wider">${g.s}</span>
+            const filtered = SONGS.filter(s => s.instrument === currentInstrument);
+            
+            filtered.forEach(song => {
+                const btn = document.createElement('div');
+                btn.className = 'song-item neo-btn bg-white p-4 flex justify-between items-center group';
+                btn.onclick = () => loadSong(song);
+                btn.innerHTML = `
+                    <div>
+                        <p class="font-black uppercase text-sm">${song.title}</p>
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">${song.artist}</p>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-[#ff2a93] transition-colors">${g.t}</h3>
-                    <p class="text-gray-600 text-sm leading-relaxed flex-grow">${g.c}</p>
-                    <div class="mt-6 pt-4 border-t border-gray-100">
-                        <button class="text-sm font-semibold text-gray-900 hover:text-[#ff2a93] flex items-center transition-colors">
-                            Leer guía completa <span class="ml-1">&rarr;</span>
-                        </button>
-                    </div>
+                    <span class="song-arrow transition-transform font-black">→</span>
                 `;
-                list.appendChild(card);
+                list.appendChild(btn);
             });
         }
 
-        // Init
-        window.onload = () => showTab('home');
+        function loadSong(song) {
+            document.getElementById('view-title').innerText = song.title;
+            document.getElementById('view-subtitle').innerText = song.artist;
+            
+            if(song.instrument === 'cuatro') {
+                document.getElementById('area-cuatro').classList.remove('hide');
+                document.getElementById('area-violin').classList.add('hide');
+                
+                const chordsDiv = document.getElementById('chord-display');
+                chordsDiv.innerHTML = '';
+                song.chords.forEach(c => {
+                    const cBox = document.createElement('div');
+                    cBox.className = 'bg-[var(--neo-yellow)] neo-border p-4 text-center';
+                    cBox.innerHTML = `<span class="text-2xl font-black">${c}</span><div class="mt-2 grid grid-cols-4 gap-1 h-8"><div class="bg-black/10 w-full h-full"></div><div class="bg-black/10 w-full h-full"></div><div class="bg-black/10 w-full h-full"></div><div class="bg-black/10 w-full h-full"></div></div>`;
+                    chordsDiv.appendChild(cBox);
+                });
+                document.getElementById('lyrics-display').innerText = song.lyrics;
+            } else {
+                document.getElementById('area-cuatro').classList.add('hide');
+                document.getElementById('area-violin').classList.remove('hide');
+            }
+        }
+
+        // MIDI Visualizer Logic (from previous)
+        const visualizer = document.getElementById('visualizer');
+        const barCount = 40;
+        let bars = [];
+        function initVisualizer() {
+            for (let i = 0; i < barCount; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'flex-1 bg-[var(--neo-blue)] neo-border border-b-0 transition-all duration-200';
+                bar.style.height = '10%';
+                visualizer.appendChild(bar);
+                bars.push(bar);
+            }
+        }
+        let playing = false;
+        let animationFrame;
+        function animateVisualizer() {
+            if (!playing) return;
+            bars.forEach(bar => {
+                bar.style.height = `${Math.random() * 80 + 10}%`;
+                bar.style.backgroundColor = ['#00E5FF', '#FF2A93', '#FFC843', '#00FF94'][Math.floor(Math.random() * 4)];
+            });
+            animationFrame = setTimeout(animateVisualizer, 100);
+        }
+        function togglePlayback() {
+            playing = !playing;
+            if (playing) animateVisualizer();
+            else clearTimeout(animationFrame);
+        }
+        function playString(note) {
+            const feedback = document.createElement('div');
+            feedback.className = 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-9xl font-black italic opacity-20 pointer-events-none';
+            feedback.innerText = note;
+            document.body.appendChild(feedback);
+            setTimeout(() => feedback.remove(), 500);
+        }
+
+        initVisualizer();
+        renderSongList();
     </script>
 </body>
 </html>
